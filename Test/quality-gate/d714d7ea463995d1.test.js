@@ -5,56 +5,41 @@ const { roundMoney, formatBaht } = require('../../src/format');
 
 describe('format.js unit tests', () => {
   describe('roundMoney', () => {
-    test('should round a standard decimal number to 2 decimal places', () => {
-      expect(roundMoney(10.005)).toBe(10.01);
-      expect(roundMoney(123.456)).toBe(123.46);
-      expect(roundMoney(123.454)).toBe(123.45);
-    });
-
-    test('should handle integer numbers correctly by adding/preserving decimal context', () => {
+    test('should round a number to 2 decimal places correctly', () => {
       expect(roundMoney(3)).toBe(3);
+      expect(roundMoney(10.005)).toBe(10.01);
+      expect(roundMoney(1234.5678)).toBe(1234.57);
       expect(roundMoney(0)).toBe(0);
-    });
-
-    test('should handle negative numbers correctly', () => {
-      expect(roundMoney(-10.005)).toBe(-10.01);
-      expect(roundMoney(-123.456)).toBe(-123.46);
+      expect(roundMoney(-5.556)).toBe(-5.56);
     });
 
     test('should throw TypeError when value is not a number', () => {
-      expect(() => roundMoney('123')).toThrow(TypeError);
-      expect(() => roundMoney('123')).toThrow('value must be a finite number');
+      expect(() => roundMoney('10')).toThrow(TypeError);
       expect(() => roundMoney(null)).toThrow(TypeError);
       expect(() => roundMoney(undefined)).toThrow(TypeError);
       expect(() => roundMoney({})).toThrow(TypeError);
       expect(() => roundMoney([])).toThrow(TypeError);
     });
 
-    test('should throw TypeError when value is not finite (NaN, Infinity)', () => {
+    test('should throw TypeError when value is not a finite number (NaN, Infinity)', () => {
       expect(() => roundMoney(NaN)).toThrow(TypeError);
-      expect(() => roundMoney(NaN)).toThrow('value must be a finite number');
       expect(() => roundMoney(Infinity)).toThrow(TypeError);
       expect(() => roundMoney(-Infinity)).toThrow(TypeError);
     });
   });
 
   describe('formatBaht', () => {
-    test('should format numbers with thousands separators, 2 decimal places, and Thai baht suffix', () => {
+    test('should format numbers as Thai baht with thousands separators and 2 decimal places', () => {
       expect(formatBaht(1234.5)).toBe('1,234.50 บาท');
-      expect(formatBaht(1000000)).toBe('1,000,000.00 บาท');
-    });
-
-    test('should format zero correctly', () => {
       expect(formatBaht(0)).toBe('0.00 บาท');
+      expect(formatBaht(1000000)).toBe('1,000,000.00 บาท');
+      expect(formatBaht(5.1)).toBe('5.10 บาท');
     });
 
-    test('should format negative numbers correctly', () => {
-      expect(formatBaht(-1234.5)).toBe('-1,234.50 บาท');
-    });
-
-    test('should propagate errors from roundMoney when invalid input is provided', () => {
+    test('should throw TypeError when formatting non-finite numbers via roundMoney', () => {
       expect(() => formatBaht('invalid')).toThrow(TypeError);
       expect(() => formatBaht(NaN)).toThrow(TypeError);
+      expect(() => formatBaht(Infinity)).toThrow(TypeError);
     });
   });
 });

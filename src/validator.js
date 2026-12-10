@@ -28,4 +28,13 @@ function isThaiMobile(phone) {
   return /^0[689]\d{8}$/.test(digits);
 }
 
-module.exports = { isValidEmail, isStrongPassword, isThaiMobile };
+/** Trim spaces and convert an email address to lower case. */
+function normalizeEmail(email) {
+  if (typeof email !== 'string') {
+    throw new TypeError('email must be a string');
+  }
+  const trimmed = email.trim();
+  return trimed.toLowerCase();
+}
+
+module.exports = { normalizeEmail, isValidEmail, isStrongPassword, isThaiMobile };

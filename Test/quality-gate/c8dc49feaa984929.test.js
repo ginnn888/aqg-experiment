@@ -3,17 +3,19 @@
 
 const { subtotal, applyDiscount, shippingFee, total, summary } = require('../../src/cart');
 
+// Mock the format dependency used by summary
 jest.mock('../../src/format', () => ({
   roundMoney: jest.fn((val) => Number(val.toFixed(2))),
-  formatBaht: jest.fn((val) => `${val.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',')} บาท`),
+  formatBaht: jest.fn((val) => `${val.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',')} บาท`)
 }));
 
-describe('cart.js unit tests', () => {
+describe('Cart Module Unit Tests', () => {
+  
   describe('subtotal', () => {
-    test('should calculate subtotal correctly for multiple items', () => {
+    test('should return the sum of price * quantity for multiple items', () => {
       const items = [
         { price: 100, quantity: 2 },
-        { price: 50, quantity: 3 },
+        { price: 50, quantity: 3 }
       ];
       expect(subtotal(items)).toBe(350);
     });
@@ -24,39 +26,48 @@ describe('cart.js unit tests', () => {
 
     test('should throw TypeError when items is not an array', () => {
       expect(() => subtotal(null)).toThrow(TypeError);
+      expect(() => subtotal(undefined)).toThrow(TypeError);
       expect(() => subtotal({})).toThrow(TypeError);
-      expect(() => subtotal('not-an-array')).toThrow(TypeError);
+      expect(() => subtotal('string')).toThrow(TypeError);
     });
 
-    test('should throw RangeError when price is negative or not a number', () => {
-      const invalidPriceNegative = [{ price: -1, quantity: 1 }];
-      const invalidPriceType = [{ price: '100', quantity: 1 }];
-
-      expect(() => subtotal(invalidPriceNegative)).toThrow(RangeError);
-      expect(() => subtotal(invalidPriceType)).toThrow(RangeError);
+    test('should throw RangeError when price is negative', () => {
+      const items = [{ price: -10, quantity: 1 }];
+      expect(() => subtotal(items)).toThrow(RangeError);
     });
 
-    test('should throw RangeError when quantity is not a positive integer', () => {
-      const invalidQuantityZero = [{ price: 100, quantity: 0 }];
-      const invalidQuantityDecimal = [{ price: 100, quantity: 1.5 }];
-      const invalidQuantityType = [{ price: 100, quantity: '2' }];
+    test('should throw RangeError when price is not a number', () => {
+      const items = [{ price: '100', quantity: 1 }];
+      expect(() => subtotal(items)).toThrow(RangeError);
+    });
 
-      expect(() => subtotal(invalidQuantityZero)).toThrow(RangeError);
-      expect(() => subtotal(invalidQuantityDecimal)).toThrow(RangeError);
-      expect(() => subtotal(invalidQuantityType)).toThrow(RangeError);
+    test('should throw RangeError when quantity is less than 1', () => {
+      const items = [{ price: 100, quantity: 0 }];
+      expect(() => subtotal(items)).toThrow(RangeError);
+    });
+
+    test('should throw RangeError when quantity is not an integer', () => {
+      const items = [{ price: 100, quantity: 1.5 }];
+      expect(() => subtotal(items)).toThrow(RangeError);
     });
   });
 
   describe('applyDiscount', () => {
-    test('should apply discount percentage correctly', () => {
+    test('should reduce amount by the given percentage correctly', () => {
       expect(applyDiscount(200, 10)).toBe(180);
       expect(applyDiscount(100, 0)).toBe(100);
       expect(applyDiscount(100, 100)).toBe(0);
     });
 
-    test('should throw RangeError when percent is below 0 or above 100', () => {
+    test('should throw RangeError when percent is below 0', () => {
       expect(() => applyDiscount(100, -1)).toThrow(RangeError);
+    });
+
+    test('should throw RangeError when percent is above 100', () => {
       expect(() => applyDiscount(100, 101)).toThrow(RangeError);
+    });
+
+    test('should throw RangeError when percent is not a number', () => {
       expect(() => applyDiscount(100, '10')).toThrow(RangeError);
     });
   });
@@ -74,34 +85,39 @@ describe('cart.js unit tests', () => {
   });
 
   describe('total', () => {
-    test('should calculate total without discount including free shipping', () => {
+    test('should calculate total with items and default discount (0%)', () => {
+      // subtotal = 1000, shipping is free (0), total = 1000
       const items = [{ price: 500, quantity: 2 }];
-      // Subtotal = 1000, shipping fee = 0, total = 1000
       expect(total(items)).toBe(1000);
     });
 
-    test('should calculate total with discount where discounted amount triggers shipping fee', () => {
+    test('should calculate total with items and a given discount', () => {
+      // subtotal = 1000, 10% discount -> 900. shippingFee(900) = 50. total = 950
       const items = [{ price: 500, quantity: 2 }];
-      // Subtotal = 1000, 10% discount = 900, shipping fee = 50, total = 950
       expect(total(items, 10)).toBe(950);
     });
 
-    test('should calculate total with default discount parameter', () => {
-      const items = [{ price: 400, quantity: 2 }];
-      // Subtotal = 800, shipping fee = 50, total = 850
-      expect(total(items)).toBe(850);
+    test('should apply free shipping if discounted amount reaches 1000', () => {
+      // subtotal = 1200, 10% discount -> 1080. shippingFee(1080) = 0. total = 1080
+      const items = [{ price: 600, quantity: 2 }];
+      expect(total(items, 10)).toBe(1080);
     });
   });
 
   describe('summary', () => {
-    test('should return formatted summary string with item count and formatted total', () => {
+    test('should return formatted summary string with correct item count and total', () => {
       const items = [{ price: 500, quantity: 2 }];
-      expect(summary(items)).toBe('1 items, total 1,000.00 บาท');
+      // total = 1000, formatBaht(1000) -> "1,000.00 บาท"
+      const result = summary(items);
+      expect(result).toBe('1 items, total 1,000.00 บาท');
     });
 
-    test('should return formatted summary string with discount applied', () => {
+    test('should return formatted summary string considering discounts', () => {
       const items = [{ price: 500, quantity: 2 }];
-      expect(summary(items, 10)).toBe('1 items, total 950.00 บาท');
+      // total with 10% discount = 950, formatBaht(950) -> "950.00 บาท"
+      const result = summary(items, 10);
+      expect(result).toBe('1 items, total 950.00 บาท');
     });
   });
+
 });

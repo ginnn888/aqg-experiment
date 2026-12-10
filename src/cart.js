@@ -49,9 +49,58 @@ function total(items, discountPercent = 0) {
   return roundMoney(discounted + shippingFee(discounted));
 }
 
+/**
+ * Shipping fee by delivery zone, parcel weight (kg) and membership.
+ * See REQ-CART-008 for the rate table.
+ */
+function zoneShippingFee(zone, weight, isMember) {
+  let fee;
+  if (zone === 'bangkok') {
+    if (weight <= 1) {
+      fee = 30;
+    } else if (weight <= 5) {
+      fee = 50;
+    } else {
+      fee = 80;
+    }
+  } else if (zone === 'central') {
+    if (weight <= 1) {
+      fee = 40;
+    } else if (weight <= 5) {
+      fee = 70;
+    } else {
+      fee = 100;
+    }
+  } else if (zone === 'north' || zone === 'northeast') {
+    if (weight <= 1) {
+      fee = 50;
+    } else if (weight <= 5) {
+      fee = 90;
+    } else {
+      fee = 130;
+    }
+  } else if (zone === 'south') {
+    if (weight <= 1) {
+      fee = 60;
+    } else if (weight <= 5) {
+      fee = 100;
+    } else {
+      fee = 150;
+    }
+  } else {
+    throw new RangeError('unknown zone');
+  }
+  if (isMember && fee > 50) {
+    fee = fee - 20;
+  } else if (isMember) {
+    fee = fee - 10;
+  }
+  return fee;
+}
+
 /** Human readable summary, e.g. "2 items, total 1,070.00 บาท". */
 function summary(items, discountPercent = 0) {
   return `${items.length} items, total ${formatBaht(total(items, discountPercent))}`;
 }
 
-module.exports = { subtotal, applyDiscount, shippingFee, total, summary };
+module.exports = { zoneShippingFee, subtotal, applyDiscount, shippingFee, total, summary };

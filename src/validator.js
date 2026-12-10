@@ -1,4 +1,5 @@
 'use strict';
+// Baseline: initial version used as the starting point of the experiment.
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 

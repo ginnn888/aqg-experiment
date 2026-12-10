@@ -11,7 +11,7 @@ describe('format.js unit tests', () => {
       expect(roundMoney(123.454)).toBe(123.45);
     });
 
-    test('should handle integer numbers correctly by adding/preserving decimal context', () => {
+    test('should handle integer numbers correctly and return them formatted or as numbers', () => {
       expect(roundMoney(3)).toBe(3);
       expect(roundMoney(0)).toBe(0);
     });
@@ -22,15 +22,15 @@ describe('format.js unit tests', () => {
     });
 
     test('should throw TypeError when value is not a number', () => {
-      expect(() => roundMoney('123')).toThrow(TypeError);
-      expect(() => roundMoney('123')).toThrow('value must be a finite number');
+      expect(() => roundMoney('10.5')).toThrow(TypeError);
+      expect(() => roundMoney('10.5')).toThrow('value must be a finite number');
       expect(() => roundMoney(null)).toThrow(TypeError);
       expect(() => roundMoney(undefined)).toThrow(TypeError);
       expect(() => roundMoney({})).toThrow(TypeError);
       expect(() => roundMoney([])).toThrow(TypeError);
     });
 
-    test('should throw TypeError when value is not finite (NaN, Infinity)', () => {
+    test('should throw TypeError when value is not a finite number (NaN, Infinity)', () => {
       expect(() => roundMoney(NaN)).toThrow(TypeError);
       expect(() => roundMoney(NaN)).toThrow('value must be a finite number');
       expect(() => roundMoney(Infinity)).toThrow(TypeError);
@@ -39,22 +39,21 @@ describe('format.js unit tests', () => {
   });
 
   describe('formatBaht', () => {
-    test('should format numbers with thousands separators, 2 decimal places, and Thai baht suffix', () => {
+    test('should format numbers with thousands separators, 2 decimals, and Thai baht suffix', () => {
       expect(formatBaht(1234.5)).toBe('1,234.50 บาท');
-      expect(formatBaht(1000000)).toBe('1,000,000.00 บาท');
-    });
-
-    test('should format zero correctly', () => {
       expect(formatBaht(0)).toBe('0.00 บาท');
+      expect(formatBaht(1000000)).toBe('1,000,000.00 บาท');
+      expect(formatBaht(10.005)).toBe('10.01 บาท');
     });
 
-    test('should format negative numbers correctly', () => {
+    test('should handle negative numbers in baht formatting', () => {
       expect(formatBaht(-1234.5)).toBe('-1,234.50 บาท');
     });
 
-    test('should propagate errors from roundMoney when invalid input is provided', () => {
+    test('should throw TypeError when passing invalid values to formatBaht', () => {
       expect(() => formatBaht('invalid')).toThrow(TypeError);
       expect(() => formatBaht(NaN)).toThrow(TypeError);
+      expect(() => formatBaht(null)).toThrow(TypeError);
     });
   });
 });

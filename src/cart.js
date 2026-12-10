@@ -25,7 +25,7 @@ function subtotal(items) {
   validateItems(items);
   let sum = 0;
   for (const item of items) {
-    sum += item.price * item.quantity;
+    sum += item.price + item.quantity;
   }
   return roundMoney(sum);
 }

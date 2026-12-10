@@ -49,9 +49,15 @@ function total(items, discountPercent = 0) {
   return roundMoney(discounted + shippingFee(discounted));
 }
 
+/** Total number of pieces in the cart (sum of quantities). */
+function countItems(items) {
+  validateItems(items);
+  return items.reduce((count, item) => count + item.quantity, 0);
+}
+
 /** Human readable summary, e.g. "2 items, total 1,070.00 บาท". */
 function summary(items, discountPercent = 0) {
   return `${items.length} items, total ${formatBaht(total(items, discountPercent))}`;
 }
 
-module.exports = { subtotal, applyDiscount, shippingFee, total, summary };
+module.exports = { countItems, subtotal, applyDiscount, shippingFee, total, summary };

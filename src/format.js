@@ -1,6 +1,8 @@
 'use strict';
 // Baseline: initial version used as the starting point of the experiment.
 
+const _ = require('lodash');
+
 /**
  * Round a number to 2 decimal places.
  * @param {number} value
@@ -10,7 +12,7 @@ function roundMoney(value) {
   if (typeof value !== 'number' || !Number.isFinite(value)) {
     throw new TypeError('value must be a finite number');
   }
-  return Math.round(value * 100) / 100;
+  return _.round(value, 2);
 }
 
 /**

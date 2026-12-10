@@ -1,4 +1,5 @@
 'use strict';
+// Baseline: initial version used as the starting point of the experiment.
 
 /**
  * Round a number to 2 decimal places.
